@@ -41,11 +41,30 @@ class EditorHtmlService {
 	private function resilienceScript(): string {
 		return <<<'JS'
 (function () {
-    // navigator.serviceWorker.register is deliberately left untouched: the editor
-    // serves its new-tab (fullscreen) preview only through its preview Service
-    // Worker, and a stubbed registration left that button dead
-    // (exelearning/exelearning issue 2776). Where the worker cannot register the
-    // editor catches the rejection and falls back to the blob: preview on its own.
+    // Only the editor's preview worker (preview-sw.js) may register: the editor
+    // serves its new-tab (fullscreen) preview only through it, and stubbing it
+    // left that button dead (exelearning/exelearning issue 2776). Any other
+    // worker, such as the editor's offline PWA worker (service-worker.js), is
+    // rejected. The editor catches the rejection and falls back to the blob:
+    // preview, as it does where the worker cannot register at all.
+    if ("serviceWorker" in navigator && navigator.serviceWorker
+        && typeof navigator.serviceWorker.register === "function") {
+        var swContainer = navigator.serviceWorker;
+        var originalRegister = swContainer.register.bind(swContainer);
+        try {
+            swContainer.register = function (scriptURL, options) {
+                var path = "";
+                try {
+                    path = new URL(String(scriptURL), document.baseURI).pathname;
+                } catch (e) { void e; }
+                if (/\/preview-sw\.js$/.test(path)) {
+                    return originalRegister(scriptURL, options);
+                }
+                return Promise.reject(new Error("[Nextcloud] Service worker registration disabled: " + path));
+            };
+        } catch (e) { void e; }
+    }
+
     var originalFetch = window.fetch;
     if (originalFetch) {
         window.fetch = function (input, init) {
