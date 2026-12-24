@@ -44,6 +44,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   (`src/main.ts`: "The Viewer handler path is intentionally not used"); a Files
   action opens a full page at `/apps/exelearning/view`. The README also now
   documents resource creation alongside editing.
+- The Files thumbnail only uses `screenshot.png` when it really is a PNG, the
+  format eXeLearning saves. Otherwise it shows the bundled image.
 
 ### Added
 
