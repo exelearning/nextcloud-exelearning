@@ -46,6 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   documents resource creation alongside editing.
 - The Files thumbnail only uses `screenshot.png` when it really is a PNG, the
   format eXeLearning saves. Otherwise it shows the bundled image.
+- Showing the thumbnail of an empty `.elpx` file no longer removes the file from
+  local storage. Packages are now always opened read-only.
 
 ### Added
 
